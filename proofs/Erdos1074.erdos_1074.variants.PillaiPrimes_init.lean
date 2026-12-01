@@ -13,17 +13,12 @@ theorem OMA.solution : type_of% @Erdos1074.erdos_1074.variants.PillaiPrimes_init
   let P := fun n : ℕ => n.Prime ∧ ∃ m < n, 1 ≤ m ∧ ¬ n % m = 1 % m ∧ n ∣ m ! + 1
   have e : PillaiPrimes = P := by
     ext n
-    constructor
-    · rintro ⟨hp, m, hm, hne, hd⟩
-      exact ⟨hp, m, lt_of_not_ge fun h =>
-        hp.not_dvd_one ((Nat.dvd_add_right (hp.dvd_factorial.2 h)).1 hd), hm, hne, hd⟩
-    · rintro ⟨hp, m, _, hm, hne, hd⟩
-      exact ⟨hp, m, hm, hne, hd⟩
+    exact ⟨fun ⟨hp, m, hm, k⟩ => ⟨hp, m, not_le.1 fun h =>
+      hp.not_dvd_one ((Nat.dvd_add_right (hp.dvd_factorial.2 h)).1 k.2), hm, k⟩,
+      fun ⟨hp, m, _, h⟩ => ⟨hp, m, h⟩⟩
   let v : Fin 6 → ℕ := ![23, 29, 59, 61, 67, 71]
   have c : ∀ i : Fin 6, P (v i) ∧ count P (v i) = i := by decide
-  have h (i : Fin 6) : nth P i = v i := by
-    rw [← (c i).2]
-    exact nth_count (c i).1
+  have h (i : Fin 6) : nth P i = v i := (c i).2 ▸ nth_count (c i).1
   rw [e, show Set.Icc (0 : ℕ) 5 = {0,1,2,3,4,5} by ext; simp; omega]
   simp only [Set.image_insert_eq, Set.image_singleton]
   exact congrArg (fun f : Fin 6 → ℕ => ({f 0,f 1,f 2,f 3,f 4,f 5} : Set ℕ)) (funext h)
